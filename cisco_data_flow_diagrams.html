@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cisco Data Flow Diagrams — Observability &amp; Security</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --cisco-blue: #049fd9;
+      --cisco-dark: #171d26;
+      --cisco-gray: #58585b;
+      --cisco-green: #6cc04a;
+      --cisco-orange: #ff7300;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f1f5f9;
+      color: var(--cisco-dark);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, var(--cisco-dark) 0%, #1a2744 100%);
+      color: white;
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+    header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    header p { color: #94a3b8; margin-top: 0.5rem; font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      background: rgba(4,159,217,0.15);
+      color: var(--cisco-blue);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      margin-top: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    main { max-width: 1320px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+    .diagram-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 2.5rem;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .diagram-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .diagram-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .diagram-header h2 .num {
+      background: var(--cisco-blue);
+      color: white;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+    .diagram-header p { color: var(--cisco-gray); font-size: 0.9rem; margin-top: 0.4rem; }
+    .diagram-body { padding: 1.5rem 2rem; overflow-x: auto; }
+    .mermaid { text-align: center; }
+
+    .legend-section {
+      padding: 1.25rem 2rem;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .legend-section h3 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--cisco-gray);
+      margin-bottom: 0.75rem;
+    }
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.6rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+    .legend-item .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .legend-item strong { font-weight: 600; }
+    .legend-item span { color: var(--cisco-gray); }
+
+    .notes-section {
+      padding: 1.25rem 2rem;
+      border-top: 1px solid var(--border);
+      background: #fffbeb;
+    }
+    .notes-section ul {
+      list-style: none;
+      padding: 0;
+    }
+    .notes-section li {
+      font-size: 0.85rem;
+      color: #92400e;
+      padding: 0.2rem 0;
+    }
+    .notes-section li::before {
+      content: "→ ";
+      font-weight: 600;
+    }
+
+    .sources {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .sources h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    .sources ul { list-style: none; padding: 0; }
+    .sources li { font-size: 0.85rem; padding: 0.25rem 0; }
+    .sources a { color: var(--cisco-blue); text-decoration: none; }
+    .sources a:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+      .diagram-body { padding: 1rem; }
+      .legend-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Cisco Data Flow Diagrams</h1>
+  <p>Observability (AppDynamics + Splunk) &amp; Security Operations (XDR + Splunk SIEM + Data Fabric)</p>
+  <span class="badge">Based on Public Documentation — May 2026</span>
+</header>
+
+<main>
+
+<!-- ============================================================ -->
+<!--  DFD 1 — APM / Observability Pipeline                        -->
+<!-- ============================================================ -->
+<section class="diagram-section">
+  <div class="diagram-header">
+    <h2><span class="num">1</span> Cisco APM &amp; Observability Data Flow</h2>
+    <p>End-to-end telemetry pipeline from instrumented applications through AppDynamics agents, the Controller, Splunk Observability Cloud, and ThousandEyes — terminating at operator dashboards, AI-driven alerts, and Business iQ analytics.</p>
+  </div>
+
+  <div class="diagram-body">
+    <pre class="mermaid">
+flowchart TB
+  %% ── Telemetry Sources ────────────────────────────────────
+  subgraph SOURCES["DATA SOURCES"]
+    direction LR
+    S1["Java / .NET / Node.js\nApplication Servers"]
+    S2["Databases\n(Oracle, MySQL, Postgres,\nSQL Server, MongoDB)"]
+    S3["Infrastructure\n(VMs, Bare-Metal Hosts,\nContainers)"]
+    S4["End-User Browsers\n&amp; Mobile Devices"]
+    S5["Kubernetes\nClusters"]
+    S6["External SaaS\n&amp; APIs"]
+  end
+
+  %% ── Agent / Collector Layer ──────────────────────────────
+  subgraph AGENTS["AGENT &amp; COLLECTOR LAYER"]
+    direction LR
+    A1["App Server Agent\n(per JVM / CLR / runtime)"]
+    A2["Database Agent\n+ DB Collectors"]
+    A3["Machine Agent\n+ Server Visibility"]
+    A4["Browser / Mobile\nEUM Agent (JS snippet)"]
+    A5["Cluster Agent\n+ Auto-Instrument via\nOTel Collector"]
+    A6["Synthetic Server\n(private &amp; public PoPs)"]
+  end
+
+  S1 --> A1
+  S2 --> A2
+  S3 --> A3
+  S4 --> A4
+  S5 --> A5
+  S6 --> A6
+
+  %% ── Data Collection &amp; Transport ──────────────────────────
+  subgraph TRANSPORT["DATA COLLECTION &amp; TRANSPORT"]
+    direction LR
+    T1["Analytics Agent\n(collects from App Agents,\nbuffers &amp; forwards)"]
+    T2["Events Service\n(stores analytics, DB,\n&amp; Network Visibility data)"]
+  end
+
+  A1 -- "BT snapshots,\nmetrics, code-level\ndiagnostics" --> T1
+  A2 -- "query stats,\nwait states,\nexecution plans" --> T2
+  A3 -- "CPU, memory, disk,\nnetwork I/O metrics" --> T1
+  A4 -- "page load times,\nAjax calls, JS errors,\nsession data" --> CTRL
+  A5 -- "pod/container metrics,\ndistributed traces\n(OTel spans)" --> T1
+  A6 -- "synthetic test results,\nlatency &amp; availability\nfrom global PoPs" --> CTRL
+
+  T1 --> T2
+
+  %% ── AppDynamics Controller ───────────────────────────────
+  subgraph CTRL_GRP["APPDYNAMICS CONTROLLER (SaaS / On-Prem)"]
+    CTRL["Controller\n(correlation engine,\nbaseline computation,\nalert evaluation)"]
+    FLOW["Application &amp;\nTier Flow Maps"]
+    BIQ["Business iQ\n(business metric\ncorrelation)"]
+  end
+
+  T2 -- "enriched events\n&amp; metrics" --> CTRL
+  CTRL --> FLOW
+  CTRL --> BIQ
+
+  %% ── HTTP Data Collectors &amp; Method Invocation DCs ────────
+  subgraph DC["DATA COLLECTORS (on App Agent)"]
+    direction LR
+    DC1["HTTP Data Collector\n(params, cookies,\nheaders, session keys)"]
+    DC2["Method Invocation DC\n(args, return values,\nvariables)"]
+  end
+
+  A1 -. "captures payload\ncontext per BT" .-> DC
+  DC -. "enriches\nsnapshots" .-> T1
+
+  %% ── Splunk Observability Cloud ───────────────────────────
+  subgraph SPLUNK_OBS["SPLUNK OBSERVABILITY CLOUD"]
+    direction LR
+    SO1["Splunk APM\n(distributed traces)"]
+    SO2["Splunk Infrastructure\nMonitoring"]
+    SO3["Splunk RUM\n(Real User Monitoring)"]
+    SO4["Splunk Log Observer\nConnect"]
+  end
+
+  CTRL -- "OTLP export /\nAPI integration" --> SO1
+  CTRL -- "infra metrics\nforwarding" --> SO2
+  A4 -- "RUM beacons" --> SO3
+  T2 -- "log &amp; event\nstreams" --> SO4
+
+  %% ── ThousandEyes ─────────────────────────────────────────
+  TE["Cisco ThousandEyes\n(Internet &amp; WAN path\nvisibility, BGP,\nHTTP server tests)"]
+
+  TE -- "network path\n&amp; ISP health" --> SO2
+  TE -- "overlay on\nflow maps" --> FLOW
+
+  %% ── Cisco Data Fabric (federated query) ──────────────────
+  FABRIC["Cisco Data Fabric\n(federated query layer —\nvirtualised access,\nno data movement)"]
+
+  SO1 --> FABRIC
+  SO2 --> FABRIC
+  SO3 --> FABRIC
+  SO4 --> FABRIC
+  BIQ --> FABRIC
+
+  %% ── Consumption Layer ────────────────────────────────────
+  subgraph CONSUME["OPERATOR &amp; BUSINESS CONSUMPTION"]
+    direction LR
+    C1["Unified Dashboards\n&amp; Flow Maps"]
+    C2["AI-Driven Alerts\n&amp; Root-Cause Analysis"]
+    C3["Cisco AI Canvas\n(AgenticOps\ncollaborative workspace)"]
+  end
+
+  FABRIC --> C1
+  FABRIC --> C2
+  FABRIC --> C3
+
+  %% ── Styling ──────────────────────────────────────────────
+  classDef src fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+  classDef agent fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef transport fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef ctrl fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef splunk fill:#fce7f3,stroke:#db2777,color:#701a42
+  classDef fabric fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+  classDef consume fill:#f1f5f9,stroke:#475569,color:#1e293b
+  classDef dc fill:#fefce8,stroke:#a16207,color:#713f12
+  classDef te fill:#ecfdf5,stroke:#059669,color:#064e3b
+
+  class S1,S2,S3,S4,S5,S6 src
+  class A1,A2,A3,A4,A5,A6 agent
+  class T1,T2 transport
+  class CTRL,FLOW,BIQ ctrl
+  class SO1,SO2,SO3,SO4 splunk
+  class FABRIC fabric
+  class C1,C2,C3 consume
+  class DC1,DC2 dc
+  class TE te
+    </pre>
+  </div>
+
+  <div class="legend-section">
+    <h3>Legend</h3>
+    <div class="legend-grid">
+      <div class="legend-item"><div class="dot" style="background:#0284c7"></div><strong>Data Sources</strong> <span>— apps, DBs, infra, browsers, K8s, APIs</span></div>
+      <div class="legend-item"><div class="dot" style="background:#d97706"></div><strong>Agents / Collectors</strong> <span>— lightweight instrumentation per source type</span></div>
+      <div class="legend-item"><div class="dot" style="background:#7c3aed"></div><strong>Transport</strong> <span>— Analytics Agent buffers; Events Service stores</span></div>
+      <div class="legend-item"><div class="dot" style="background:#16a34a"></div><strong>Controller</strong> <span>— correlation, baselining, flow maps, Business iQ</span></div>
+      <div class="legend-item"><div class="dot" style="background:#db2777"></div><strong>Splunk Observability</strong> <span>— APM, Infra Monitoring, RUM, Log Observer</span></div>
+      <div class="legend-item"><div class="dot" style="background:#ea580c"></div><strong>Data Fabric</strong> <span>— federated queries across all telemetry, no data movement</span></div>
+      <div class="legend-item"><div class="dot" style="background:#059669"></div><strong>ThousandEyes</strong> <span>— Internet/WAN path, BGP, ISP health</span></div>
+      <div class="legend-item"><div class="dot" style="background:#475569"></div><strong>Consumption</strong> <span>— dashboards, AI alerts, AI Canvas workspace</span></div>
+    </div>
+  </div>
+
+  <div class="notes-section">
+    <ul>
+      <li>App Server Agent traces business transactions end-to-end; HTTP &amp; Method Invocation Data Collectors add payload context to snapshots.</li>
+      <li>Analytics Agent aggregates from multiple App Agents before forwarding to the Events Service — reducing Controller load.</li>
+      <li>Cluster Agent auto-instruments microservices using the OTel Collector sidecar pattern on Kubernetes.</li>
+      <li>Cisco Data Fabric virtualises data across Splunk, AppDynamics, and ThousandEyes — no ETL required.</li>
+    </ul>
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!--  DFD 2 — Security Operations / XDR Pipeline                  -->
+<!-- ============================================================ -->
+<section class="diagram-section">
+  <div class="diagram-header">
+    <h2><span class="num">2</span> Cisco Security Operations &amp; XDR Data Flow</h2>
+    <p>Six native telemetry domains (endpoint, network, firewall, email, identity, DNS) flow through Cisco security products and the XDR Connector into the Cisco XDR correlation engine, with Splunk Enterprise Security as the SIEM layer — all unified by the Cisco Data Fabric.</p>
+  </div>
+
+  <div class="diagram-body">
+    <pre class="mermaid">
+flowchart TB
+  %% ── Six Native Telemetry Domains ─────────────────────────
+  subgraph TELEM["SIX NATIVE TELEMETRY DOMAINS"]
+    direction LR
+    D1["Endpoints\n(laptops, desktops,\nservers, mobile)"]
+    D2["Network\n(switches, routers,\non-prem traffic)"]
+    D3["Firewall\n(NGFW, ASA,\nperimeter &amp; micro-seg)"]
+    D4["Email\n(inbound/outbound\nmail flow)"]
+    D5["Identity\n(SSO, MFA,\nauthentication events)"]
+    D6["DNS\n(recursive queries,\ndomain resolution)"]
+  end
+
+  %% ── Cisco Security Products (Collection) ─────────────────
+  subgraph PRODUCTS["CISCO SECURITY PRODUCT LAYER"]
+    direction LR
+    P1["Cisco Secure Endpoint\n(EDR agent — process,\nfile, network events)"]
+    P2["XDR Connector\n(formerly ONA Sensor —\nNetFlow, IPFIX,\nSPAN ingestion)"]
+    P3["Cisco Secure Firewall\n(FTD / ASA — Zeek-style\nadvanced logging,\nSnort IPS events)"]
+    P4["Cisco Secure Email\n(anti-phishing, malware\nverdict, URL reputation)"]
+    P5["Cisco Duo\n(auth logs, device\ntrust posture, MFA\nchallenge results)"]
+    P6["Cisco Umbrella\n(DNS-layer security,\nproxy logs, IP intel)"]
+  end
+
+  D1 --> P1
+  D2 --> P2
+  D3 --> P3
+  D4 --> P4
+  D5 --> P5
+  D6 --> P6
+
+  %% ── Endpoint Enrichment (NVM) ────────────────────────────
+  NVM["Network Visibility\nModule (NVM)\n— endpoint flow logs,\nuser/app/device context\n(on &amp; off-prem)"]
+
+  D1 -- "Secure Client\ndeployment" --> NVM
+  NVM -- "enriched endpoint\ntelemetry" --> XDR
+
+  %% ── Cloud &amp; Third-Party Telemetry ────────────────────────
+  subgraph CLOUD["CLOUD &amp; THIRD-PARTY SOURCES"]
+    direction LR
+    CL1["AWS / Azure / GCP\n(cloud workload logs,\nVPC flow logs)"]
+    CL2["Third-Party Vendors\n(CrowdStrike, Palo Alto,\nMicrosoft Defender, etc.)"]
+  end
+
+  CL1 -- "agentless API\ningestion" --> XDR
+  CL2 -- "turnkey\nintegrations" --> XDR
+
+  %% ── Cisco XDR Correlation Engine ─────────────────────────
+  subgraph XDR_GRP["CISCO XDR (SaaS)"]
+    XDR["XDR Analytics &amp;\nCorrelation Engine\n— cross-domain detection,\nattack-chain stitching,\nrisk-based prioritisation"]
+    GRAPH["Attack Graph &amp;\nIncident Timeline\nVisualisation"]
+    PLAYBOOK["Automated Response\nPlaybooks\n(containment, isolation,\nblock actions)"]
+  end
+
+  P1 -- "EDR events &amp;\nIOC verdicts" --> XDR
+  P2 -- "network flow\ntelemetry" --> XDR
+  P3 -- "FW logs, IPS\nalerts, Zeek logs" --> XDR
+  P4 -- "email verdicts,\nphishing indicators" --> XDR
+  P5 -- "auth events,\ndevice trust scores" --> XDR
+  P6 -- "DNS queries,\nblocked domains,\nproxy logs" --> XDR
+
+  XDR --> GRAPH
+  XDR --> PLAYBOOK
+
+  %% ── Talos Threat Intelligence ────────────────────────────
+  TALOS["Cisco Talos\nThreat Intelligence\n(IOCs, vulnerability\nresearch, reputation\nfeeds)"]
+
+  TALOS -- "real-time threat\nintel enrichment" --> XDR
+  TALOS -- "signature &amp;\nrule updates" --> P1
+  TALOS -- "domain/IP\nreputation" --> P6
+
+  %% ── Splunk SIEM Layer ────────────────────────────────────
+  subgraph SIEM["SPLUNK ENTERPRISE SECURITY (SIEM)"]
+    direction LR
+    SI1["Universal &amp; Heavy\nForwarders\n(log collection)"]
+    SI2["Indexer Cluster\n(event processing,\nCIM normalisation,\nschema-on-read)"]
+    SI3["Search Head Cluster\n(correlation searches,\nnotable events,\nthreat hunting)"]
+    SI4["Ingest Processor\n(edge routing, filtering,\nPII masking)"]
+  end
+
+  P3 -- "syslog /\nadvanced logging" --> SI1
+  P1 -- "endpoint event\nstream" --> SI1
+  P5 -- "Duo admin &amp;\nauth logs" --> SI1
+  P6 -- "DNS &amp; proxy\nlogs" --> SI1
+  CL1 -- "cloud audit\nlogs" --> SI4
+
+  SI1 --> SI4
+  SI4 --> SI2
+  SI2 --> SI3
+
+  %% ── Bidirectional XDR ↔ Splunk ES ────────────────────────
+  XDR -- "high-fidelity\nXDR alerts &amp;\ncorrelated incidents" --> SI3
+  SI3 -- "SIEM notable events\n&amp; enriched context" --> XDR
+
+  %% ── Cisco Data Fabric ────────────────────────────────────
+  FABRIC2["Cisco Data Fabric\n(federated query layer —\ncross-product data\nvirtualisation,\nno data duplication)"]
+
+  SI3 --> FABRIC2
+  XDR --> FABRIC2
+  GRAPH --> FABRIC2
+
+  %% ── SecOps Consumption ───────────────────────────────────
+  subgraph SECOPS["SecOps CONSUMPTION"]
+    direction LR
+    O1["SOC Analyst\nDashboard\n(unified incidents)"]
+    O2["Threat Hunting\nWorkbench\n(ad-hoc SPL &amp;\nXDR queries)"]
+    O3["Cisco AI Canvas\n(agentic investigation\n&amp; response\nworkflows)"]
+    O4["Executive Risk\nReporting\n(MTTD / MTTR\nmetrics)"]
+  end
+
+  FABRIC2 --> O1
+  FABRIC2 --> O2
+  FABRIC2 --> O3
+  FABRIC2 --> O4
+
+  %% ── Styling ──────────────────────────────────────────────
+  classDef telem fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+  classDef product fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef xdr fill:#fce7f3,stroke:#db2777,color:#701a42
+  classDef siem fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef fabric fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+  classDef consume fill:#f1f5f9,stroke:#475569,color:#1e293b
+  classDef cloud fill:#ecfdf5,stroke:#059669,color:#064e3b
+  classDef talos fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  classDef nvm fill:#f0fdf4,stroke:#15803d,color:#14532d
+
+  class D1,D2,D3,D4,D5,D6 telem
+  class P1,P2,P3,P4,P5,P6 product
+  class XDR,GRAPH,PLAYBOOK xdr
+  class SI1,SI2,SI3,SI4 siem
+  class FABRIC2 fabric
+  class O1,O2,O3,O4 consume
+  class CL1,CL2 cloud
+  class TALOS talos
+  class NVM nvm
+    </pre>
+  </div>
+
+  <div class="legend-section">
+    <h3>Legend</h3>
+    <div class="legend-grid">
+      <div class="legend-item"><div class="dot" style="background:#0284c7"></div><strong>Telemetry Domains</strong> <span>— the six native XDR pillars: endpoint, network, firewall, email, identity, DNS</span></div>
+      <div class="legend-item"><div class="dot" style="background:#d97706"></div><strong>Security Products</strong> <span>— Secure Endpoint, XDR Connector, Secure Firewall, Secure Email, Duo, Umbrella</span></div>
+      <div class="legend-item"><div class="dot" style="background:#db2777"></div><strong>Cisco XDR</strong> <span>— correlation engine, attack graphs, automated playbooks</span></div>
+      <div class="legend-item"><div class="dot" style="background:#7c3aed"></div><strong>Splunk ES (SIEM)</strong> <span>— forwarders, ingest processor, indexers, search heads</span></div>
+      <div class="legend-item"><div class="dot" style="background:#ea580c"></div><strong>Data Fabric</strong> <span>— federated cross-product queries, zero data movement</span></div>
+      <div class="legend-item"><div class="dot" style="background:#dc2626"></div><strong>Talos Intel</strong> <span>— IOCs, reputation feeds, vulnerability research</span></div>
+      <div class="legend-item"><div class="dot" style="background:#059669"></div><strong>Cloud / 3rd-Party</strong> <span>— AWS/Azure/GCP, CrowdStrike, Palo Alto, Defender</span></div>
+      <div class="legend-item"><div class="dot" style="background:#475569"></div><strong>SecOps Consumption</strong> <span>— SOC dashboards, threat hunting, AI Canvas, risk reports</span></div>
+    </div>
+  </div>
+
+  <div class="notes-section">
+    <ul>
+      <li>XDR Connector (formerly ONA / Secure Cloud Analytics Sensor) ingests NetFlow, IPFIX, and SPAN traffic from on-prem networks.</li>
+      <li>Network Visibility Module (NVM) on Secure Client provides endpoint flow logs with user/app/device context — on and off-prem.</li>
+      <li>Splunk ES and Cisco XDR share a bidirectional link: XDR pushes correlated incidents into ES; ES feeds notable events back for cross-domain enrichment.</li>
+      <li>Secure Firewall's Advanced Logging emits Zeek-style structured logs directly to Splunk, bypassing legacy syslog overhead.</li>
+      <li>Cisco Data Fabric virtualises queries across XDR and Splunk ES so analysts don't need to context-switch between tools.</li>
+    </ul>
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!--  Sources                                                      -->
+<!-- ============================================================ -->
+<section class="sources">
+  <h3>Public Documentation Sources</h3>
+  <ul>
+    <li><a href="https://community.cisco.com/t5/data-center-and-cloud-knowledge-base/exploring-cisco-splunk-and-appdynamics-integrations/ta-p/5339265" target="_blank">Cisco Community — Exploring Cisco Splunk and AppDynamics Integrations</a></li>
+    <li><a href="https://help.splunk.com/en/appdynamics-on-premises/plan-your-deployment/plan-your-deployment/on-premises-deployment-architecture" target="_blank">Splunk Docs — AppDynamics On-Premises Deployment Architecture</a></li>
+    <li><a href="https://help.splunk.com/en/appdynamics-on-premises/synthetic-server-deployment/synthetic-server-deployment/synthetic-server-deployment-architecture" target="_blank">Splunk Docs — Synthetic Server Deployment Architecture</a></li>
+    <li><a href="https://help.splunk.com/en/appdynamics-on-premises/plan-your-deployment/aws-controller-deployment-guide/cisco-appdynamics-on-aws-architecture" target="_blank">Splunk Docs — Cisco AppDynamics on AWS Architecture</a></li>
+    <li><a href="https://docs.appdynamics.com/appd/24.x/24.7/en/cisco-appdynamics-essentials/cisco-appdynamics-concepts" target="_blank">AppDynamics Docs — Cisco AppDynamics Concepts</a></li>
+    <li><a href="https://help.splunk.com/en/appdynamics-saas/analytics/26.1.0/analytics/deploy-analytics-with-the-analytics-agent/analytics-agent-components" target="_blank">Splunk Docs — Analytics Agent Components</a></li>
+    <li><a href="https://www.cisco.com/c/en/us/products/collateral/security/xdr/xdr-ds.html" target="_blank">Cisco — XDR Data Sheet</a></li>
+    <li><a href="https://community.cisco.com/t5/security-knowledge-base/cisco-secure-client-nvm-endpoint-telemetry-for-cisco-xdr/ta-p/5378494" target="_blank">Cisco Community — Secure Client NVM Endpoint Telemetry for XDR</a></li>
+    <li><a href="https://docs.xdr.security.cisco.com/Content/Administration/cisco-third-party-integrations-and-capabilities.htm" target="_blank">Cisco XDR Docs — Integrations and Supported Capabilities</a></li>
+    <li><a href="https://www.cisco.com/site/us/en/products/security/technical-alliance-partners/splunk-siem.html" target="_blank">Cisco — Security and Splunk SIEM</a></li>
+    <li><a href="https://expanso.io/blog/splunk-architecture-guide/" target="_blank">Splunk Architecture Explained — Components, Data Flow, and Optimization</a></li>
+    <li><a href="https://help.splunk.com/en/data-management/transform-and-route-data/process-data-at-ingest-time/how-the-ingest-processor-solution-works/system-architecture-of-the-ingest-processor-solution" target="_blank">Splunk Docs — Ingest Processor System Architecture</a></li>
+    <li><a href="https://www.techtarget.com/searchitoperations/news/366630300/Cisco-Splunk-strategy-shift-unveiled-with-Data-Fabric" target="_blank">TechTarget — Cisco-Splunk Data Fabric Strategy</a></li>
+    <li><a href="https://www.networkworld.com/article/4053209/cisco-launches-ai-driven-data-fabric-powered-by-splunk.html" target="_blank">Network World — Cisco AI-Driven Data Fabric Powered by Splunk</a></li>
+    <li><a href="https://blogs.cisco.com/security/splunk-cisco-secure-firewall-better-together-at-cisco-liveamsterdam-2026" target="_blank">Cisco Blog — Splunk &amp; Cisco Secure Firewall: Better Together</a></li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#e0f2fe',
+      primaryTextColor: '#0c4a6e',
+      primaryBorderColor: '#0284c7',
+      lineColor: '#64748b',
+      secondaryColor: '#fef3c7',
+      tertiaryColor: '#ede9fe',
+      fontSize: '13px',
+      fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
+    },
+    flowchart: {
+      htmlLabels: true,
+      curve: 'basis',
+      rankSpacing: 60,
+      nodeSpacing: 30,
+      padding: 15
+    }
+  });
+</script>
+
+</body>
+</html>
